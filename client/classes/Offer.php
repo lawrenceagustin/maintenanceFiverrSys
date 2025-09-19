@@ -1,8 +1,4 @@
 <?php  
-/**
- * Class for handling Offer-related operations.
- * Inherits CRUD methods from the Database class.
- */
 class Offer extends Database {
 
     public function createOffer($user_id, $description, $proposal_id) {
@@ -43,11 +39,6 @@ class Offer extends Database {
     }
     
 
-    /**
-     * Deletes an Offer.
-     * @param int $id The Offer ID to delete.
-     * @return int The number of affected rows.
-     */
     public function deleteOffer($id) {
         $sql = "DELETE FROM Offers WHERE Offer_id = ?";
         return $this->executeNonQuery($sql, [$id]);

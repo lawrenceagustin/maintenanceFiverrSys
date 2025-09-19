@@ -5,7 +5,7 @@ if (!$userObj->isLoggedIn()) {
   header("Location: login.php");
 }
 
-if ($userObj->isAdmin()) {
+if ($userObj->isFiverrAdministrator()) {
   header("Location: ../client/index.php");
 }  
 ?>
@@ -58,6 +58,14 @@ if ($userObj->isAdmin()) {
               <p class="mt-4"><i><?php echo $proposal['proposals_date_added']; ?></i></p>
               <p class="mt-2"><?php echo $proposal['description']; ?></p>
               <h4><i><?php echo number_format($proposal['min_price']) . " - " . number_format($proposal['max_price']);?></i></h4>
+              <?php if ($proposal['category_name'] || $proposal['subcategory_name']): ?>
+              <div class="mt-2">
+                <span class="badge badge-primary">Category: <?php echo htmlspecialchars($proposal['category_name'] ?: 'Not set'); ?></span>
+                <?php if ($proposal['subcategory_name']): ?>
+                <span class="badge badge-secondary ml-1">Subcategory: <?php echo htmlspecialchars($proposal['subcategory_name']); ?></span>
+                <?php endif; ?>
+              </div>
+              <?php endif; ?>
               <form action="core/handleForms.php" method="POST">
                 <div class="form-group">
                   <input type="hidden" name="proposal_id" value="<?php echo $proposal['proposal_id']; ?>">
@@ -77,6 +85,42 @@ if ($userObj->isAdmin()) {
                       <div class="form-group">
                         <label for="#">Maximum Price</label>
                         <input type="number" class="form-control" name="max_price" value="<?php echo $proposal['max_price']; ?>">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="#">Category</label>
+                        <select class="form-control" name="category_id" id="category_select_<?php echo $proposal['proposal_id']; ?>" onchange="loadSubcategories(<?php echo $proposal['proposal_id']; ?>)">
+                          <option value="">Select a category</option>
+                          <?php 
+                          $categories = $categoryObj->getAllCategories();
+                          foreach ($categories as $category): 
+                          ?>
+                            <option value="<?php echo $category['category_id']; ?>" <?php echo ($proposal['category_id'] == $category['category_id']) ? 'selected' : ''; ?>>
+                              <?php echo htmlspecialchars($category['category_name']); ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label for="#">Subcategory</label>
+                        <select class="form-control" name="subcategory_id" id="subcategory_select_<?php echo $proposal['proposal_id']; ?>">
+                          <option value="">Select a subcategory</option>
+                          <?php 
+                          if ($proposal['category_id']) {
+                            $subcategories = $categoryObj->getSubcategoriesByCategory($proposal['category_id']);
+                            foreach ($subcategories as $subcategory): 
+                          ?>
+                            <option value="<?php echo $subcategory['subcategory_id']; ?>" <?php echo ($proposal['subcategory_id'] == $subcategory['subcategory_id']) ? 'selected' : ''; ?>>
+                              <?php echo htmlspecialchars($subcategory['subcategory_name']); ?>
+                            </option>
+                          <?php 
+                            endforeach; 
+                          }
+                          ?>
+                        </select>
                       </div>
                     </div>
                     <div class="col-md-12">
@@ -100,6 +144,34 @@ if ($userObj->isAdmin()) {
           var updateProposalForm = $(this).find('.updateProposalForm');
           updateProposalForm.toggleClass('d-none');
         });
+
+        function loadSubcategories(proposalId) {
+            var categoryId = $('#category_select_' + proposalId).val();
+            var subcategorySelect = $('#subcategory_select_' + proposalId);
+            
+            // Clear existing options
+            subcategorySelect.html('<option value="">Select a subcategory</option>');
+            
+            if (categoryId) {
+                // Make AJAX request to get subcategories
+                $.ajax({
+                    url: 'get_subcategories.php',
+                    type: 'POST',
+                    data: { category_id: categoryId },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            $.each(response.subcategories, function(index, subcategory) {
+                                subcategorySelect.append('<option value="' + subcategory.subcategory_id + '">' + subcategory.subcategory_name + '</option>');
+                            });
+                        }
+                    },
+                    error: function() {
+                        console.log('Error loading subcategories');
+                    }
+                });
+            }
+        }
     </script>
   </body>
 </html>

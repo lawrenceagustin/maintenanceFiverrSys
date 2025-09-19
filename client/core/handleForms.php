@@ -14,9 +14,9 @@ if (isset($_POST['insertNewUserBtn'])) {
 
 			if (!$userObj->usernameExists($username)) {
 
-				if ($userObj->registerUser($username, $email, $password, $contact_number)) {
-					header("Location: ../../login.php");
-				}
+			if ($userObj->registerUser($username, $email, $password, $contact_number, 1, 0)) {
+				header("Location: ../../login.php");
+			}
 
 				else {
 					$_SESSION['message'] = "An error occured with the query!";
@@ -50,9 +50,21 @@ if (isset($_POST['loginUserBtn'])) {
 
 	if (!empty($email) && !empty($password)) {
 
-		if ($userObj->loginUser($email, $password)) {
-			header("Location: ../index.php");
-		}
+if ($userObj->loginUser($email, $password)) {
+    // Redirect based on role
+    $isClient = !empty($_SESSION['is_client']);
+    $isAdmin = !empty($_SESSION['is_fiverr_administrator']);
+
+    if ($isAdmin) {
+        header("Location: ../../admin/admin_dashboard.php");
+    }
+    else if ($isClient) {
+        header("Location: ../index.php");
+    }
+    else {
+        header("Location: ../../freelancer/index.php");
+    }
+}
 		else {
 			$_SESSION['message'] = "Username/password invalid";
 			$_SESSION['status'] = "400";

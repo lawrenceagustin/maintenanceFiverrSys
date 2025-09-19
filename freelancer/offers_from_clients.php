@@ -4,7 +4,7 @@ if (!$userObj->isLoggedIn()) {
   header("Location: login.php");
 }
 
-if ($userObj->isAdmin()) {
+if ($userObj->isFiverrAdministrator()) {
   header("Location: ../client/index.php");
 }  
 ?>

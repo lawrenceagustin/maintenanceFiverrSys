@@ -1,11 +1,9 @@
 <!doctype html>
   <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
     <style>
@@ -47,7 +45,6 @@
       </div>
       <div class="display-4 text-center mt-4">Testimonials From Users</div>
       <div class="row justify-content-center">
-        <!-- Card Template -->
         <div class="col-md-4 mt-4">
           <div class="card h-100 shadow-sm">
             <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="User 1" />

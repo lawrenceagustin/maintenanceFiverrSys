@@ -10,10 +10,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginUserBtn'])) {
 	$password = trim($_POST['password'] ?? '');
 
 	if (!empty($email) && !empty($password)) {
-		if ($user->loginUser($email, $password)) {
-			$isClient = !empty($_SESSION['is_client']);
-			header('Location: ' . ($isClient ? '/client/index.php' : '/freelancer/index.php'));
-			exit();
+	if ($user->loginUser($email, $password)) {
+		$isClient = !empty($_SESSION['is_client']);
+		
+		$isAdmin = !empty($_SESSION['is_fiverr_administrator']);
+		
+		if ($isAdmin) {
+			
+			header('Location: admin/admin_dashboard.php');
+		} else {
+			header('Location: ' . ($isClient ? 'client/index.php' : 'freelancer/index.php'));
+		}
+		exit();
 		} else {
 			$_SESSION['message'] = 'Username/password invalid';
 			$_SESSION['status'] = '400';
@@ -27,11 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginUserBtn'])) {
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
     <style>
@@ -82,6 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loginUserBtn'])) {
                     <a href="client/register.php" class="underline hover:text-black">Register as Client</a>
                     <span class="text-gray-400">|</span>
                     <a href="freelancer/register.php" class="underline hover:text-black">Register as Freelancer</a>
+                    <span class="text-gray-400">|</span>
+                    <a href="admin_register.php" class="underline hover:text-black text-warning">Register as Admin</a>
                     <input type="submit" class="btn btn-primary float-right mt-4 mb-4" name="loginUserBtn">
                   </div>
                 </div>

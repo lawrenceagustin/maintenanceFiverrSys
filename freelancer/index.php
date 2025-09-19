@@ -4,7 +4,8 @@ if (!$userObj->isLoggedIn()) {
   header("Location: ../login.php");
 }
 
-if ($userObj->isAdmin()) {
+// Replace old isAdmin() with isClient() check
+if ($userObj->isClient()) {
   header("Location: ../client/index.php");
 } 
 ?>
@@ -65,8 +66,28 @@ if ($userObj->isAdmin()) {
                   <div class="form-group">
                     <label for="exampleInputEmail1">Image</label>
                     <input type="file" class="form-control" name="image" required>
-                    <input type="submit" class="btn btn-primary float-right mt-4" name="insertNewProposalBtn">
                   </div>
+                  <?php $allCategories = $categoryObj->getAllCategories(); ?>
+                  <div class="form-group mt-3">
+                    <label>Category</label>
+                    <select class="form-control" name="category_id">
+                      <option value="">Select category (optional)</option>
+                      <?php foreach ($allCategories as $cat) { ?>
+                        <option value="<?php echo $cat['category_id']; ?>"><?php echo htmlspecialchars($cat['category_name']); ?></option>
+                      <?php } ?>
+                    </select>
+                  </div>
+                  <div class="form-group mt-3">
+                    <label>Subcategory</label>
+                    <select class="form-control" name="subcategory_id">
+                      <option value="">Select subcategory (optional)</option>
+                      <?php $allSubcats = $categoryObj->getAllSubcategories(); ?>
+                      <?php foreach ($allSubcats as $sc) { ?>
+                        <option value="<?php echo $sc['subcategory_id']; ?>"><?php echo htmlspecialchars($sc['category_name'] . ' - ' . $sc['subcategory_name']); ?></option>
+                      <?php } ?>
+                    </select>
+                  </div>
+                  <input type="submit" class="btn btn-primary float-right mt-4" name="insertNewProposalBtn">
                 </div>
               </form>
             </div>

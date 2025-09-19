@@ -14,7 +14,7 @@ if (isset($_POST['insertNewUserBtn'])) {
 
 			if (!$userObj->usernameExists($username)) {
 
-				if ($userObj->registerUser($username, $email, $password, $contact_number)) {
+				if ($userObj->registerUser($username, $email, $password, $contact_number, 0, 0)) {
 					header("Location: ../../login.php");
 				}
 
@@ -89,27 +89,23 @@ if (isset($_POST['insertNewProposalBtn'])) {
 	$min_price = htmlspecialchars($_POST['min_price']);
 	$max_price = htmlspecialchars($_POST['max_price']);
 
-	// Get file name
 	$fileName = $_FILES['image']['name'];
 
-	// Get temporary file name
 	$tempFileName = $_FILES['image']['tmp_name'];
 
-	// Get file extension
 	$fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
 
-	// Generate random characters for image name
 	$uniqueID = sha1(md5(rand(1,9999999)));
 
-	// Combine image name and file extension
 	$imageName = $uniqueID.".".$fileExtension;
 
-	// Specify path
 	$folder = "../../images/".$imageName;
 
-	// Move file to the specified path 
 	if (move_uploaded_file($tempFileName, $folder)) {
-		if ($proposalObj->createProposal($user_id, $description, $imageName, $min_price, $max_price)) {
+		$category_id = !empty($_POST['category_id']) ? $_POST['category_id'] : null;
+		$subcategory_id = !empty($_POST['subcategory_id']) ? $_POST['subcategory_id'] : null;
+		
+		if ($proposalObj->createProposal($user_id, $description, $imageName, $min_price, $max_price, $category_id, $subcategory_id)) {
 			$_SESSION['status'] = "200";
 			$_SESSION['message'] = "Proposal saved successfully!";
 			header("Location: ../index.php");
@@ -122,7 +118,10 @@ if (isset($_POST['updateProposalBtn'])) {
 	$max_price = $_POST['max_price'];
 	$proposal_id = $_POST['proposal_id'];
 	$description = htmlspecialchars($_POST['description']);
-	if ($proposalObj->updateProposal($description, $min_price, $max_price, $proposal_id)) {
+	$category_id = !empty($_POST['category_id']) ? $_POST['category_id'] : null;
+	$subcategory_id = !empty($_POST['subcategory_id']) ? $_POST['subcategory_id'] : null;
+	
+	if ($proposalObj->updateProposal($description, $min_price, $max_price, $proposal_id, "", $category_id, $subcategory_id)) {
 		$_SESSION['status'] = "200";
 		$_SESSION['message'] = "Proposal updated successfully!";
 		header("Location: ../your_proposals.php");
@@ -134,7 +133,6 @@ if (isset($_POST['deleteProposalBtn'])) {
 	$image = $_POST['image'];
 
 	if ($proposalObj->deleteProposal($proposal_id)) {
-		// Delete file inside images folder
 		unlink("../../images/".$image);
 		
 		$_SESSION['status'] = "200";

@@ -4,18 +4,15 @@ if (!$userObj->isLoggedIn()) {
   header("Location: ../login.php");
 }
 
-if (!$userObj->isAdmin()) {
+if (!$userObj->isClient()) {
   header("Location: ../freelancer/index.php");
 } 
 ?>
 <!doctype html>
   <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
     <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
     <style>
@@ -57,6 +54,14 @@ if (!$userObj->isAdmin()) {
                   <img src="<?php echo '../images/'.$proposal['image']; ?>" class="img-fluid" alt="">
                   <p class="mt-4 mb-4"><?php echo $proposal['description']; ?></p>
                   <h4><i><?php echo number_format($proposal['min_price']) . " - " . number_format($proposal['max_price']);?> PHP</i></h4>
+                  <?php if ($proposal['category_name'] || $proposal['subcategory_name']): ?>
+                  <div class="mt-2">
+                    <span class="badge badge-primary">Category: <?php echo htmlspecialchars($proposal['category_name'] ?: 'Not set'); ?></span>
+                    <?php if ($proposal['subcategory_name']): ?>
+                    <span class="badge badge-secondary ml-1">Subcategory: <?php echo htmlspecialchars($proposal['subcategory_name']); ?></span>
+                    <?php endif; ?>
+                  </div>
+                  <?php endif; ?>
                 </div>
                 <div class="col-md-6">
                   <div class="card" style="height: 600px;">
